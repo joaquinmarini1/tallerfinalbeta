@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escritorio</title>
+    
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #000000;
+            margin: 0;
+            font-family: sans-serif;
+        }
+
+        #game-container {
+            width: 1512px;
+            height: 982px;
+            background-image: url('img/MacBook Pro 14_ - 2.png'); 
+            background-size: cover;
+            position: relative; 
+            overflow: hidden; 
+        }
+        
+        .clickable-item {
+            position: absolute; 
+            cursor: pointer;
+        }
+
+        /* --- Burbuja de Bienvenida --- */
+        #text-bubble {
+            position: absolute; right: 20px; bottom: 27px;
+            opacity: 0; visibility: hidden; 
+            transform: scale(0.7) translateY(15px);
+            transition: opacity 0.3s ease-in, transform 0.3s ease-in, visibility 0.3s;
+            z-index: 10; pointer-events: none; 
+        }
+        #text-bubble.visible {
+            opacity: 1; visibility: visible; 
+            transform: scale(0.7) translateY(0);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out, visibility 0.5s;
+        }
+        #bubble-button {
+            top: 795px; left: 1239px; width: 121px; height: 45px; 
+            opacity: 0; visibility: hidden;
+            transition: opacity 0.3s ease-in, visibility 0.3s;
+            z-index: 11; 
+        }
+        #bubble-button.visible { opacity: 1; visibility: visible; }
+        
+        /* --- Contenedor Frame Personalización --- */
+        #new-frame-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+            z-index: 12; 
+        }
+        #new-frame-container.visible {
+            opacity: 1;
+            visibility: visible; 
+            transform: translate(-50%, -50%) scale(1); 
+        }
+        
+        /* --- Estilos Pestañas Personalización --- */
+        .screen-content {
+            position: relative; 
+            display: none;
+        }
+        .screen-content img {
+            display: block;
+        }
+        #genero-screen {
+            display: block; 
+        }
+        .frame-button {
+            position: absolute;
+            cursor: pointer;
+        }
+        .selection-box {
+            position: absolute;
+            border: 3px solid white;
+            box-shadow: 0 0 10px white, 0 0 5px white inset;
+            border-radius: 8px; 
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease-in-out;
+            pointer-events: none; 
+        }
+        .selection-box.selected {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Coords Pestaña Género */
+        #char-select-1, #selection-box-1 {
+            top: 223px; left: 233px; width: 272px; height: 328px;
+        }
+        #char-select-2, #selection-box-2 {
+            top: 222px; left: 590px; width: 285px; height: 328px;
+        }
+        #tab-aspecto {
+            top: 84px; left: 154px; width: 122px; height: 39px;
+        }
+        
+        /* Coords Pestaña Aspecto */
+        #aspecto-select-1, #aspecto-box-1 {
+            top: 223px; left: 233px; width: 272px; height: 328px;
+        }
+        #aspecto-select-2, #aspecto-box-2 {
+            top: 222px; left: 590px; width: 285px; height: 328px;
+        }
+        #tab-genero {
+            top: 84px; left: 20px; width: 120px; height: 39px;
+        }
+
+        /* Botón Aceptar (Unificado) */
+        #accept-button {
+            top: 654px; left: 911px; width: 170px; height: 67px;
+            transition: opacity 0.3s ease-in-out;
+            z-index: 15;
+        }
+        #accept-button.locked {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* --- Estilos para el Frame 104 --- */
+        #frame-104-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+            z-index: 13;
+        }
+        #frame-104-container.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        #frame-104-container img {
+            display: block;
+        }
+
+        /* --- Estilos para los Núcleos (Frame 104) --- */
+        .hover-glow {
+            position: absolute;
+            transition: all 0.3s ease;
+        }
+        .hover-glow img {
+            display: block;
+        }
+        .hover-glow:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 10px white) drop-shadow(0 0 5px rgba(255,255,255,0.7));
+        }
+        
+        #nucleo-1 {
+            top: 350px;
+            left: 15px;
+        }
+        
+        #nucleo-2 {
+            top: 419px;
+            left: 739px;
+        }
+
+        /* --- Estilos para los Ojos de Byte (Frame 104) --- */
+        #byte-eyes {
+            position: absolute;
+            top: 329px;
+            left: 446px;
+            
+            /* Escala más pequeña */
+            transform: scale(0.9); 
+            transform-origin: center center;
+            
+            /* Transición para movimiento suave */
+            transition: transform 0.1s ease-out; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        
+        <img id="text-bubble" src="img/Group 47.png" alt="Burbuja de Texto">
+        <a href="#" id="bubble-button" class="clickable-item"></a>
+        
+        <div id="new-frame-container">
+            
+            <div id="genero-screen" class="screen-content">
+                <img src="img/frame 102.png" alt="Selección de Género">
+                <div id="selection-box-1" class="selection-box"></div>
+                <div id="selection-box-2" class="selection-box"></div>
+                <a href="#" id="char-select-1" class="frame-button"></a>
+                <a href="#" id="char-select-2" class="frame-button"></a>
+                <a href="#" id="tab-aspecto" class="frame-button"></a>
+            </div>
+            
+            <div id="aspecto-screen" class="screen-content">
+                <img src="img/frame 103.png" alt="Selección de Aspecto">
+                <div id="aspecto-box-1" class="selection-box"></div>
+                <div id="aspecto-box-2" class="selection-box"></div>
+                <a href="#" id="aspecto-select-1" class="frame-button"></a>
+                <a href="#" id="aspecto-select-2" class="frame-button"></a>
+                <a href="#" id="tab-genero" class="frame-button"></a>
+            </div>
+
+            <a href="#" id="accept-button" class="frame-button locked"></a>
+            
+        </div>
+
+        <div id="frame-104-container">
+            <img src="img/frame 104.png" alt="Frame 104">
+            
+            <a href="#" id="nucleo-1" class="hover-glow">
+                <img src="img/nucleo1.png" alt="Núcleo 1">
+            </a>
+            <a href="#" id="nucleo-2" class="hover-glow">
+                <img src="img/nucleo2.png" alt="Núcleo 2">
+            </a>
+            
+            <img id="byte-eyes" src="img/ojos.png" alt="Ojos de Byte">
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Referencias a Elementos ---
+            const bubble = document.getElementById('text-bubble');
+            const bubbleButton = document.getElementById('bubble-button');
+            
+            const frameContainer = document.getElementById('new-frame-container');
+            const generoScreen = document.getElementById('genero-screen');
+            const charButton1 = document.getElementById('char-select-1');
+            const charButton2 = document.getElementById('char-select-2');
+            const selectionBox1 = document.getElementById('selection-box-1');
+            const selectionBox2 = document.getElementById('selection-box-2');
+            const tabAspecto = document.getElementById('tab-aspecto');
+
+            const aspectoScreen = document.getElementById('aspecto-screen');
+            const aspectoButton1 = document.getElementById('aspecto-select-1');
+            const aspectoButton2 = document.getElementById('aspecto-select-2');
+            const aspectoBox1 = document.getElementById('aspecto-box-1');
+            const aspectoBox2 = document.getElementById('aspecto-box-2');
+            const tabGenero = document.getElementById('tab-genero');
+
+            const acceptButton = document.getElementById('accept-button');
+            const frame104 = document.getElementById('frame-104-container');
+            const byteEyes = document.getElementById('byte-eyes'); // <-- OJOS AÑADIDOS AQUÍ
+            
+            // --- Lógica del Juego ---
+
+            // Parte 1: Mostrar burbuja inicial
+            setTimeout(() => {
+                if (bubble) bubble.classList.add('visible');
+                if (bubbleButton) bubbleButton.classList.add('visible');
+            }, 2000);
+        
+            // Parte 2: Clic en burbuja -> Mostrar Frame Personalización
+            if (bubbleButton) {
+                bubbleButton.addEventListener('click', (event) => {
+                    event.preventDefault(); 
+                    if (bubble) bubble.classList.remove('visible');
+                    if (bubbleButton) bubbleButton.classList.remove('visible');
+                    if (frameContainer) frameContainer.classList.add('visible');
+                });
+            }
+
+            // Parte 3: Lógica de Pestañas
+            if (tabAspecto) {
+                tabAspecto.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (generoScreen) generoScreen.style.display = 'none';
+                    if (aspectoScreen) aspectoScreen.style.display = 'block';
+                });
+            }
+            if (tabGenero) {
+                tabGenero.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (aspectoScreen) aspectoScreen.style.display = 'none';
+                    if (generoScreen) generoScreen.style.display = 'block';
+                });
+            }
+
+            // Parte 4: Función para comprobar estado de "Aceptar"
+            function checkAcceptState() {
+                const generoSelected = selectionBox1.classList.contains('selected') || 
+                                       selectionBox2.classList.contains('selected');
+                const aspectoSelected = aspectoBox1.classList.contains('selected') || 
+                                        aspectoBox2.classList.contains('selected');
+
+                if (generoSelected && aspectoSelected) {
+                    acceptButton.classList.remove('locked');
+                } else {
+                    acceptButton.classList.add('locked');
+                }
+            }
+
+            // Parte 5: Lógica de selección "Género"
+            if (charButton1) {
+                charButton1.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (selectionBox1) selectionBox1.classList.add('selected');
+                    if (selectionBox2) selectionBox2.classList.remove('selected');
+                    checkAcceptState();
+                });
+            }
+            if (charButton2) {
+                charButton2.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (selectionBox2) selectionBox2.classList.add('selected');
+                    if (selectionBox1) selectionBox1.classList.remove('selected');
+                    checkAcceptState();
+                });
+            }
+            
+            // Parte 6: Lógica de selección "Aspecto"
+            if (aspectoButton1) {
+                aspectoButton1.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (aspectoBox1) aspectoBox1.classList.add('selected');
+                    if (aspectoBox2) aspectoBox2.classList.remove('selected');
+                    checkAcceptState();
+                });
+            }
+            if (aspectoButton2) {
+                aspectoButton2.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (aspectoBox2) aspectoBox2.classList.add('selected');
+                    if (aspectoBox1) aspectoBox1.classList.remove('selected');
+                    checkAcceptState();
+                });
+            }
+            
+            // Parte 7: Lógica del Botón "Aceptar"
+            if (acceptButton) {
+                acceptButton.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    
+                    if (!acceptButton.classList.contains('locked')) {
+                        if (frameContainer) frameContainer.classList.remove('visible');
+                        
+                        setTimeout(() => {
+                            if (frame104) frame104.classList.add('visible');
+                        }, 1000); // 1 segundo de espera
+
+                    } else {
+                        alert("Por favor, elige un género y un aspecto para continuar.");
+                    }
+                });
+            }
+
+            // Parte 8: Lógica de seguimiento de ojos
+            if (frame104 && byteEyes) {
+                const eyeMovementRange = 10; // Píxeles máximos que se moverán los ojos
+
+                frame104.addEventListener('mousemove', (event) => {
+                    // Espera a que el frame esté visible para calcular
+                    if (!frame104.classList.contains('visible')) return;
+
+                    const rect = frame104.getBoundingClientRect();
+                    const mouseX = event.clientX - rect.left;
+                    const mouseY = event.clientY - rect.top;
+
+                    const frameCenterX = rect.width / 2;
+                    const frameCenterY = rect.height / 2;
+
+                    const offsetX = (mouseX - frameCenterX) / (rect.width / 2);
+                    const offsetY = (mouseY - frameCenterY) / (rect.height / 2);
+
+                    const moveX = Math.max(-1, Math.min(1, offsetX)) * eyeMovementRange;
+                    const moveY = Math.max(-1, Math.min(1, offsetY)) * eyeMovementRange;
+
+                    // Aplica la traslación (movimiento) y la escala
+                    byteEyes.style.transform = `translate(${moveX}px, ${moveY}px) scale(0.9)`;
+                });
+            }
+
+        });
+    </script>
+
+</body>
+</html>

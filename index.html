@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Juego</title>
+    
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #000000;
+            margin: 0;
+            font-family: sans-serif;
+        }
+
+        #game-container {
+            width: 1512px;
+            height: 982px;
+            background-image: url(img/MacBook\ Pro\ 14_\ -\ 1.png); /* Tu fondo que ya tiene el usuario */
+            background-size: cover;
+            position: relative; 
+        }
+
+        .clickable-item {
+            position: absolute; 
+            cursor: pointer;
+            /* Agregamos una transición suave para el efecto de hover */
+            transition: all 0.2s ease-in-out;
+        }
+
+        /* --- ESTA ES LA PARTE ACTUALIZADA --- */
+        #user-profile {
+            /* Tus coordenadas traducidas a CSS */
+            top: 600px;
+            left: 431px;
+            width: 105px;
+            height: 104px;
+            
+            /* Opcional: descomenta esta línea para ver 
+               dónde está tu "botón invisible" mientras pruebas */
+            /* border: 2px solid red; */
+        }
+        
+        /* Un efecto :hover para que el usuario sepa 
+           que está sobre el área correcta 
+        */
+        #user-profile:hover {
+            /* Crea un sutil borde blanco al pasar el mouse */
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            
+            /* Opcional: un leve resplandor */
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            
+            /* Opcional: oscurece un poco el área */
+            background-color: rgba(0, 0, 0, 0.1); 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        
+        <a href="desktop.html" id="user-profile" class="clickable-item">
+            </a>
+
+    </div>
+
+</body>
+</html>
